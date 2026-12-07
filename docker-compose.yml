@@ -23,7 +23,7 @@ services:
       - ./prometheus:/etc/prometheus:ro
       - prometheus-data:/prometheus
     ports:
-      - "172.16.0.6:9090:9090"
+      - "LAN_IP:9090:9090"
     networks: [monitor]
 
   grafana:
@@ -56,7 +56,7 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
-      - "172.16.0.6:3000:3000"
+      - "LAN_IP:3000:3000"
     networks: [monitor]
 
   blackbox:
@@ -72,7 +72,7 @@ services:
     sysctls:
       net.ipv4.ping_group_range: "0 2147483647"
     ports:
-      - "172.16.0.6:9115:9115"
+      - "LAN_IP:9115:9115"
     networks: [monitor]
 
   pushgateway:
@@ -85,7 +85,7 @@ services:
     volumes:
       - ./pushgateway/data:/data
     ports:
-      - "172.16.0.6:9091:9091"
+      - "LAN_IP:9091:9091"
     networks: [monitor]
 
   iperf3-runner:
@@ -94,8 +94,8 @@ services:
     restart: unless-stopped
     depends_on: [pushgateway]
     environment:
-      IPERF_HOST: "<HOST_IP>"
-      IPERF_PORT: "46632"
+      IPERF_HOST: "VPS_IP"
+      IPERF_PORT: "VPS_IPERF_PORT"
       IPERF_TIME: "10"
       IPERF_PARALLEL: "4"
       INTERVAL: "600"
@@ -105,7 +105,7 @@ services:
     networks: [monitor]
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    image: gcr.io/cadvisor/cadvisor:latest
     container_name: cadvisor
     restart: unless-stopped
     privileged: true
@@ -119,10 +119,10 @@ services:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
       - /sys:/sys:ro
-      - /var/lib/docker/:/var/lib/docker:ro
       - /dev/disk/:/dev/disk:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
-      - "172.16.0.6:48080:8080"
+      - "LAN_IP:48080:8080"
     networks: [monitor]
 
   mktxp:
@@ -132,7 +132,7 @@ services:
     volumes:
       - ./mktxp:/home/mktxp/mktxp
     ports:
-      - "172.16.0.6:49090:49090"
+      - "LAN_IP:49090:49090"
     networks: [monitor]
 
   cloudflared:
@@ -141,4 +141,22 @@ services:
     restart: unless-stopped
     depends_on: [grafana]
     command: tunnel --no-autoupdate --protocol http2 run --token ${CF_TUNNEL_TOKEN}
+    networks: [monitor]
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: node-exporter
+    restart: unless-stopped
+    pid: host
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    ports:
+      - "LAN_IP:9100:9100"
     networks: [monitor]

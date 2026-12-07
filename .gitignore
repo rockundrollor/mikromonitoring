@@ -1,0 +1,12 @@
+# секреты и локальная конфигурация
+.env
+mktxp/mktxp.conf
+
+# рантайм-данные
+pushgateway/data/
+*.store
+
+# резервные копии и мусор
+*.bckp.json
+*.bak
+*.tar.gz

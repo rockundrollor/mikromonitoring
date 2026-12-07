@@ -6,22 +6,56 @@ Prometheus + Grafana в Docker: состояние VPS, скорость инт�
 
 Все пути в документе — относительно корня проекта (`mymonitoring/`).
 
-Домен Grafana, team domain Cloudflare и AUD-тег вынесены в `.env` — в
-`docker-compose.yml` их нет. Остаётся заменить `VPS_IP` (публичный адрес VPS)
-в `prometheus/prometheus.yml`, `docker-compose.yml` и дашборде, а также
-`example.com` в настройках Cloudflare.
+## Плейсхолдеры
+
+В репозитории нет ни одного реального адреса, порта или пароля. Перед запуском
+подставьте свои значения:
+
+| Плейсхолдер | Что это | Где встречается |
+|---|---|---|
+| `LAN_IP` | адрес сервера мониторинга в локальной сети | `docker-compose.yml` |
+| `VPS_IP` | публичный адрес VPS | `prometheus/prometheus.yml`, `docker-compose.yml` |
+| `HOST2_IP` | второй наблюдаемый узел | `prometheus/prometheus.yml` |
+| `ROUTER_IP` | адрес Mikrotik | `mktxp/mktxp.conf` |
+| `VPS_NODE_PORT` | порт node_exporter на VPS | `prometheus/prometheus.yml` |
+| `VPS_IPERF_PORT` | порт iperf3-сервера на VPS | `docker-compose.yml` |
+| `HOST2_NODE_PORT` | порт node_exporter на втором узле | `prometheus/prometheus.yml` |
+| `CADVISOR_PORT` | порт cAdvisor на удалённых узлах | `prometheus/prometheus.yml` |
+| `TCP_PROBE_PORT` | порт, который проверяет TCP-проба | `prometheus/prometheus.yml` |
+| `ROUTER_API_PORT` | порт RouterOS API | `mktxp/mktxp.conf` |
+| `ROUTER_API_USER` / `ROUTER_API_PASSWORD` | учётные данные для mktxp | `mktxp/mktxp.conf` |
+
+Порты вроде `9090`, `3000`, `9115` оставлены как есть — это значения по умолчанию
+соответствующих сервисов, менять их не обязательно.
+
+Домен Grafana, team domain Cloudflare и AUD-тег берутся из `.env` (см. раздел 3);
+в `docker-compose.yml` их нет. В дашборде адресов тоже нет — цели проб он строит
+по меткам из метрик.
+
+### Первый запуск
+
+```bash
+cp .env.example .env                        # заполнить своими значениями
+cp mktxp/mktxp.conf.example mktxp/mktxp.conf
+chmod 600 .env mktxp/mktxp.conf
+chown -R 1000:1000 mktxp && chmod 700 mktxp
+chown -R 65534:65534 pushgateway/data
+# подставить плейсхолдеры в docker-compose.yml, prometheus/prometheus.yml, mktxp/mktxp.conf
+docker compose up -d --build
+```
 
 ---
 
 ## 1. Архитектура
 
-### Сервер мониторинга (LAN, `172.16.0.6`)
+### Сервер мониторинга (LAN, `LAN_IP`)
 
-| Контейнер | Назначение | Порт (только на `172.16.0.6`) |
+| Контейнер | Назначение | Порт (только на `LAN_IP`) |
 |---|---|---|
 | `prometheus` | сбор и хранение метрик | 9090 |
 | `grafana` | визуализация, алерты | 3000 |
 | `blackbox` | ICMP- и TCP-пробы | 9115 |
+| `node-exporter` | метрики самого сервера мониторинга | 9100 |
 | `pushgateway` | приём результатов iperf3 | 9091 |
 | `iperf3-runner` | замер скорости раз в 10 минут | — |
 | `mktxp` | метрики Mikrotik по RouterOS API | 49090 |
@@ -30,10 +64,10 @@ Prometheus + Grafana в Docker: состояние VPS, скорость инт�
 
 ### Внешние компоненты
 
-- **VPS** (`VPS_IP`): `node_exporter` на `:46631`, `iperf3 -s` на `:46632`,
-  `cAdvisor` на `:46634`
+- **VPS** (`VPS_IP`): `node_exporter` на `:VPS_NODE_PORT`, `iperf3 -s` на `:VPS_IPERF_PORT`,
+  `cAdvisor` на `:CADVISOR_PORT`
 - **`TEAM_DOMAIN`** — team domain Cloudflare Zero Trust
-- **Mikrotik** (`172.16.0.1`): RouterOS API на `:8728`
+- **Mikrotik** (`ROUTER_IP`): RouterOS API на `:8728`
 - **Cloudflare**: туннель на `monitor.example.com`, Access с Google
 
 ### Почему стек в LAN, а не на VPS
@@ -46,13 +80,13 @@ Mikrotik доступен только изнутри.
 - **«Средние за час»** — не отдельная метрика, а `avg_over_time(...[1h])` поверх тех же данных.
 - **iperf3 через Pushgateway**, а не экспортёр: замер длится ~25 секунд и не может
   выполняться в момент скрейпа.
-- **Порты привязаны к `172.16.0.6`**, а не к `0.0.0.0` — наружу ничего не торчит,
+- **Порты привязаны к `LAN_IP`**, а не к `0.0.0.0` — наружу ничего не торчит,
   из LAN доступно для отладки.
 
 ### Предполагается сделанным
 
 На роутере заведён пользователь только для чтения с доступом к API, API-сервис включён
-и ограничен адресом `172.16.0.6`. Настройка RouterOS в этот документ не входит.
+и ограничен адресом `LAN_IP`. Настройка RouterOS в этот документ не входит.
 
 ---
 
@@ -73,9 +107,10 @@ mymonitoring/
 │   └── run.sh
 ├── mktxp/
 │   ├── _mktxp.conf
-│   └── mktxp.conf
+│   ├── mktxp.conf           # не в git, из .example
+│   └── mktxp.conf.example
 ├── pushgateway/
-│   └── data/
+│   └── data/                # не в git
 └── grafana/
     ├── dashboards/
     │   └── home-monitoring.json
@@ -156,9 +191,17 @@ CF_ACCESS_AUD=aud_tag
 
 ```bash
 cat > .gitignore <<'EOF'
+# секреты и локальная конфигурация
 .env
 mktxp/mktxp.conf
+
+# рантайм-данные
 pushgateway/data/
+*.store
+
+# резервные копии и мусор
+*.bckp.json
+*.bak
 *.tar.gz
 EOF
 ```
@@ -189,9 +232,12 @@ scrape_configs:
         labels:
           host: monitoring
 
-  - job_name: vps-node
+  - job_name: node
     static_configs:
-      - targets: ['VPS_IP:46631']
+      - targets: ['node-exporter:9100']
+        labels:
+          host: monitoring
+      - targets: ['VPS_IP:VPS_NODE_PORT']
         labels:
           host: vps
 
@@ -220,7 +266,7 @@ scrape_configs:
   - job_name: cadvisor-vps
     scrape_interval: 30s
     static_configs:
-      - targets: ['VPS_IP:46634']
+      - targets: ['VPS_IP:CADVISOR_PORT']
         labels:
           host: vps
 
@@ -234,6 +280,7 @@ scrape_configs:
           - 1.1.1.1
           - 8.8.8.8
           - VPS_IP
+          - HOST2_IP
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
@@ -249,7 +296,8 @@ scrape_configs:
       module: [tcp_connect]
     static_configs:
       - targets:
-          - VPS_IP:9003
+          - VPS_IP:TCP_PROBE_PORT
+          - HOST2_IP:TCP_PROBE_PORT
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
@@ -269,7 +317,11 @@ scrape_configs:
 **Интервал Mikrotik — 60 секунд**, таймаут 30. mktxp за один скрейп делает десятки
 API-запросов к роутеру; дефолтных 10 секунд ему не хватает.
 
-**Метка `host` у обоих job'ов cAdvisor обязательна** — по ней работает переменная
+**Цели проб менять можно свободно.** Ряд «Доступность внешних узлов» в дашборде
+строится по меткам `instance` из самих метрик, поэтому добавленный сюда адрес
+появляется на панелях сам, а убранный — исчезает. Править дашборд не нужно.
+
+**Метка `host` у job'а `node` и у обоих job'ов cAdvisor обязательна** — по ней работает переменная
 `$host` в дашборде. Отступ у `labels:` — на уровне `targets:`, внутри того же
 элемента списка; без метки выпадающий список хостов останется пустым.
 Внутри docker-сети локальный cAdvisor скрейпится по порту контейнера `8080`,
@@ -454,10 +506,14 @@ done
 
 ### `mktxp/mktxp.conf`
 
+В репозитории лежит `mktxp.conf.example` — скопируйте его в `mktxp.conf`
+и подставьте свои значения. Сам `mktxp.conf` в `.gitignore`: он хранит пароль
+открытым текстом.
+
 ```ini
 [Mikrotik]
     enabled = True
-    hostname = 172.16.0.1
+    hostname = ROUTER_IP
     port = 8728
 
     username = mktxp
@@ -536,7 +592,7 @@ Pushgateway работает от `nobody`; без `chown` персистент�
 docker run -d --name cadvisor --restart unless-stopped \
   --privileged \
   --device=/dev/kmsg \
-  -p 46634:8080 \
+  -p CADVISOR_PORT:8080 \
   -v /:/rootfs:ro \
   -v /var/run:/var/run:ro \
   -v /sys:/sys:ro \
@@ -549,8 +605,8 @@ docker run -d --name cadvisor --restart unless-stopped \
 Порт открыть только своему адресу:
 
 ```bash
-sudo ufw allow from ВАШ_IP to any port 46634 proto tcp
-curl -s localhost:46634/metrics | grep -c '^container_'
+sudo ufw allow from ВАШ_IP to any port CADVISOR_PORT proto tcp
+curl -s localhost:CADVISOR_PORT/metrics | grep -c '^container_'
 ```
 
 Экспортёры на VPS (`node_exporter`, `cAdvisor`) отдают метрики открытым текстом
@@ -615,9 +671,9 @@ providers:
 
 1. **Интернет-канал** — текущие скорости, средние за час, возраст и статус замера,
    четыре графика, ретрансмиты TCP
-2. **Доступность внешних узлов** — статусы трёх ICMP-целей и TCP-пробы, потери за час,
-   графики RTT, потерь и времени TCP-подключения
-3. **VPS** — доступность, uptime, bargauge загрузки, load average, графики CPU,
+2. **Доступность внешних узлов** — статус каждой ICMP- и TCP-цели, графики RTT,
+   потерь и времени TCP-подключения, сводная таблица узлов и таймлайн проб
+3. **Сервер** — доступность, uptime, bargauge загрузки, load average, графики CPU,
    памяти, swap и сети
 4. **Docker-контейнеры** — число контейнеров, перезапуски за сутки, суммарные CPU
    и память, графики по контейнерам и сводная таблица
@@ -626,9 +682,43 @@ providers:
    передача вниз (`custom.transform: negative-Y`), плюс общий график ошибок
 
 Наверху дашборда — выпадающий список **Хост** со значениями из
-`label_values(container_last_seen, host)`. Он переключает весь ряд Docker между
-сервером мониторинга и VPS; заголовок ряда показывает текущий выбор. Селектор вместо
-дублирования панелей: третий хост подхватится сам, ничего править не нужно.
+`label_values(up, host)`. Он переключает ряды **Сервер** и **Docker-контейнеры**
+между сервером мониторинга и VPS; заголовки рядов показывают текущий выбор.
+Селектор вместо дублирования панелей: третий хост подхватится сам, ничего
+править не нужно. Запросы этих рядов фильтруют по `host="$host"`, а не по имени
+job — поэтому переименование job'а их не ломает.
+
+### Ряд «Доступность внешних узлов» — динамический
+
+Адресов в нём нет: панели строятся по целям, которые Prometheus реально опрашивает.
+Две скрытые переменные дают список:
+
+```
+icmp_target = label_values(probe_success{job="icmp"}, instance)
+tcp_target  = label_values(probe_success{job="tcp"},  instance)
+```
+
+Обе multi-value со значением `All` и `hide: 2` — в шапке их не видно, в селекторах
+остаётся только **Хост**.
+
+Блоки статусов используют `repeat`: Grafana создаёт по панели на каждую цель, до
+восьми в ряд. Графики RTT, потерь и времени TCP-подключения берут все цели одним
+запросом без фильтра по `instance`. Таблица **«Узлы»** собирает статус, RTT и потери
+за час из трёх мгновенных запросов, склеенных по `instance` — она же компенсирует
+выключенные легенды, называя каждый узел поимённо. Панель **«История проб ICMP»** —
+state timeline: полоса на цель, зелёная при успехе, красная при сбое; короткий
+провал виден как засечка, чего не даёт линия, прыгающая между 0 и 1.
+
+В повторяемых панелях оператор обязательно `=~`, а не `=`:
+
+```promql
+probe_success{job="icmp", instance=~"$icmp_target"}
+```
+
+Grafana подставляет значение multi-value переменной как регулярное выражение
+и экранирует точки, так что `=` не совпадёт ни с одним IP (см. раздел 9).
+
+Добавили цель в `prometheus.yml`, перезагрузили конфиг — панель появилась сама.
 
 Память контейнеров везде — `working_set`, а не `usage`: последняя включает страничный
 кеш и завышает цифры, а OOM-killer срабатывает именно по working set.
@@ -674,7 +764,7 @@ services:
       - ./prometheus:/etc/prometheus:ro
       - prometheus-data:/prometheus
     ports:
-      - "172.16.0.6:9090:9090"
+      - "LAN_IP:9090:9090"
     networks: [monitor]
 
   grafana:
@@ -711,7 +801,7 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
-      - "172.16.0.6:3000:3000"
+      - "LAN_IP:3000:3000"
     networks: [monitor]
 
   blackbox:
@@ -727,7 +817,7 @@ services:
     sysctls:
       net.ipv4.ping_group_range: "0 2147483647"
     ports:
-      - "172.16.0.6:9115:9115"
+      - "LAN_IP:9115:9115"
     networks: [monitor]
 
   pushgateway:
@@ -740,7 +830,7 @@ services:
     volumes:
       - ./pushgateway/data:/data
     ports:
-      - "172.16.0.6:9091:9091"
+      - "LAN_IP:9091:9091"
     networks: [monitor]
 
   iperf3-runner:
@@ -750,7 +840,7 @@ services:
     depends_on: [pushgateway]
     environment:
       IPERF_HOST: "VPS_IP"
-      IPERF_PORT: "46632"
+      IPERF_PORT: "VPS_IPERF_PORT"
       IPERF_TIME: "10"
       IPERF_PARALLEL: "4"
       INTERVAL: "600"
@@ -766,7 +856,25 @@ services:
     volumes:
       - ./mktxp:/home/mktxp/mktxp
     ports:
-      - "172.16.0.6:49090:49090"
+      - "LAN_IP:49090:49090"
+    networks: [monitor]
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: node-exporter
+    restart: unless-stopped
+    pid: host
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    ports:
+      - "LAN_IP:9100:9100"
     networks: [monitor]
 
   cadvisor:
@@ -787,7 +895,7 @@ services:
       - /var/lib/docker/:/var/lib/docker:ro
       - /dev/disk/:/dev/disk:ro
     ports:
-      - "172.16.0.6:48080:8080"
+      - "LAN_IP:48080:8080"
     networks: [monitor]
 
   cloudflared:
@@ -798,6 +906,11 @@ services:
     command: tunnel --no-autoupdate --protocol http2 run --token ${CF_TUNNEL_TOKEN}
     networks: [monitor]
 ```
+
+`pid: host` у node-exporter нужен, чтобы он видел процессы хоста, а не свои;
+`--path.rootfs` приводит точки монтирования к хостовым, иначе `mountpoint="/"`
+указывал бы внутрь контейнера. Двойной `$$` в `mount-points-exclude` —
+экранирование для Compose, иначе он попытается подставить переменную.
 
 `--docker_only=true` отсекает системные cgroup-и, оставляя только контейнеры.
 `--store_container_labels=false` заметно сокращает число рядов: иначе каждый label
@@ -895,7 +1008,7 @@ Application Audience (AUD) Tag** и кладётся в `.env` как `CF_ACCESS
 Проверка `aud` обязательна — без неё Grafana примет
 любой валидный токен организации, включая выданный другому приложению.
 
-Локальный вход `http://172.16.0.6:3000` остаётся запасным: на этом пути заголовка нет,
+Локальный вход `http://LAN_IP:3000` остаётся запасным: на этом пути заголовка нет,
 показывается обычная форма с `admin`. Блок `ports` у grafana поэтому лучше не удалять.
 
 ---
@@ -940,7 +1053,7 @@ curl -s "https://api.telegram.org/bot<ТОКЕН>/getUpdates" | python3 -m json.
 Недоступность самих экспортёров при этом не теряется: её ловит отдельное правило
 на `up == 0`.
 
-**Правило «Экспортёр недоступен»** покрывает `vps-node`, `pushgateway`, `mikrotik`,
+**Правило «Экспортёр недоступен»** покрывает `node`, `pushgateway`, `mikrotik`,
 `blackbox` и сам `prometheus`. Job'ы `icmp` и `tcp` исключены фильтром `job!~"icmp|tcp"`:
 их `up` относится к blackbox, который уже отслеживается своим job'ом.
 
@@ -1000,6 +1113,16 @@ docker compose logs --since 2m cloudflared | grep -iE 'err|origin|dial|lost'
 **Решение:** отключить IPv6 на клиенте. На бесплатном плане Cloudflare тумблер
 IPv6 Compatibility заблокирован, AAAA-записи убрать нельзя.
 
+### Повторяемые панели показывают «No data» при верном заголовке
+
+Значение multi-value переменной Grafana подставляет в Prometheus-запрос как
+регулярное выражение и экранирует точки: вместо `1.1.1.1` в запрос уходит
+`1\.1\.1\.1`. Оператор `=` ищет точное совпадение строки и такой метки не находит.
+В заголовке панели подстановка обычная, поэтому подпись выглядит правильной —
+отсюда расхождение.
+
+**Решение:** в таких запросах всегда `instance=~"$var"`, а не `instance="$var"`.
+
 ### mktxp: `PermissionError`
 
 Конфиг с правами `600` и владельцем root недоступен пользователю внутри контейнера.
@@ -1022,26 +1145,30 @@ IPv6 Compatibility заблокирован, AAAA-записи убрать не
 
 ```bash
 # все таргеты
-curl -s 'http://172.16.0.6:9090/api/v1/targets?state=active' \
+curl -s 'http://LAN_IP:9090/api/v1/targets?state=active' \
   | python3 -c "import sys,json; [print(t['labels']['job'], t['labels']['instance'], t['health']) for t in json.load(sys.stdin)['data']['activeTargets']]"
 
 # ICMP и TCP напрямую через blackbox
-curl -s 'http://172.16.0.6:9115/probe?target=1.1.1.1&module=icmp' | grep '^probe_success'
-curl -s 'http://172.16.0.6:9115/probe?target=VPS_IP:9003&module=tcp_connect' \
+curl -s 'http://LAN_IP:9115/probe?target=1.1.1.1&module=icmp' | grep '^probe_success'
+curl -s 'http://LAN_IP:9115/probe?target=VPS_IP:TCP_PROBE_PORT&module=tcp_connect' \
   | grep -E '^probe_success|^probe_duration_seconds'
 
+# node_exporter отвечает по обоим хостам
+curl -s 'http://LAN_IP:9090/api/v1/query?query=up{job="node"}' \
+  | python3 -m json.tool | grep -E '"host"|"value"'
+
 # результаты iperf3 в Pushgateway
-curl -s http://172.16.0.6:9091/metrics | grep '^iperf3_'
+curl -s http://LAN_IP:9091/metrics | grep '^iperf3_'
 
 # метрики Mikrotik
-curl -s http://172.16.0.6:49090/metrics | grep -c '^mktxp_'
+curl -s http://LAN_IP:49090/metrics | grep -c '^mktxp_'
 
 # контейнеры видны по обоим хостам
-curl -s 'http://172.16.0.6:9090/api/v1/query?query=count%20by(host)(container_last_seen{name!=""})' \
+curl -s 'http://LAN_IP:9090/api/v1/query?query=count%20by(host)(container_last_seen{name!=""})' \
   | python3 -m json.tool | grep -E 'host|value'
 
 # значения для переменной $host
-curl -s 'http://172.16.0.6:9090/api/v1/label/host/values'
+curl -s 'http://LAN_IP:9090/api/v1/label/host/values'
 
 # внешний доступ
 curl -sI https://monitor.example.com/login | head -3
@@ -1080,7 +1207,7 @@ docker run --rm -v monitoring_grafana-data:/data -v $(pwd):/backup alpine \
 ### Перезагрузка конфигов без рестарта
 
 ```bash
-curl -X POST http://172.16.0.6:9090/-/reload   # Prometheus
+curl -X POST http://LAN_IP:9090/-/reload   # Prometheus
 ```
 
 Дашборды и алерты Grafana подхватывает сама в течение 30 секунд.

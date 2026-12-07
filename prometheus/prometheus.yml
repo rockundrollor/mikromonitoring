@@ -11,11 +11,17 @@ scrape_configs:
         labels:
           host: monitoring
 
-  - job_name: vps-node
+  - job_name: node
     static_configs:
-      - targets: ['<NODE_IP>:46631']
+      - targets: ['node-exporter:9100']
+        labels:
+          host: monitoring
+      - targets: ['VPS_IP:VPS_NODE_PORT']
         labels:
           host: vps
+      - targets: ['HOST2_IP:HOST2_NODE_PORT']
+        labels:
+          host: host2
 
   - job_name: icmp
     metrics_path: /probe
@@ -26,8 +32,8 @@ scrape_configs:
       - targets:
           - 1.1.1.1
           - 8.8.8.8
-          - NODE_IP
-
+          - VPS_IP
+          - HOST2_IP
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
@@ -43,7 +49,8 @@ scrape_configs:
       module: [tcp_connect]
     static_configs:
       - targets:
-          - <NODE_IP>:9003
+          - VPS_IP:TCP_PROBE_PORT
+          - HOST2_IP:TCP_PROBE_PORT
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
@@ -77,6 +84,9 @@ scrape_configs:
   - job_name: cadvisor-vps
     scrape_interval: 30s
     static_configs:
-      - targets: ['<NODE_IP>:46634']
+      - targets: ['VPS_IP:CADVISOR_PORT']
         labels:
           host: vps
+      - targets: ['HOST2_IP:CADVISOR_PORT']
+        labels:
+          host: host2

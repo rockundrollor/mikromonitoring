@@ -180,7 +180,7 @@
               "model": {
                 "refId": "A",
                 "editorMode": "code",
-                "expr": "mktxp_interface_running{name=~\"ISP|NAS|WS|VMWare|Aruba New|wireguard\"}",
+                "expr": "mktxp_interface_running{name=~\"WAN ISP|NAS|WS|VMWare|AP trunk|Tunnel to VPS\"}",
                 "instant": true,
                 "range": false,
                 "intervalMs": 1000,

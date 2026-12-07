@@ -974,8 +974,8 @@
     {
       "id": 14,
       "type": "stat",
-      "title": "1.1.1.1",
-      "description": "",
+      "title": "$icmp_target",
+      "description": "ICMP-проба.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1049,19 +1049,22 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "probe_success{job=\"icmp\",instance=\"1.1.1.1\"}",
+          "expr": "probe_success{job=\"icmp\",instance=~\"$icmp_target\"}",
           "legendFormat": "",
           "instant": false,
           "range": true,
           "refId": "A"
         }
-      ]
+      ],
+      "repeat": "icmp_target",
+      "repeatDirection": "h",
+      "maxPerRow": 8
     },
     {
       "id": 15,
       "type": "stat",
-      "title": "8.8.8.8",
-      "description": "",
+      "title": "TCP $tcp_target",
+      "description": "TCP-проба.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1069,8 +1072,8 @@
       "gridPos": {
         "h": 4,
         "w": 3,
-        "x": 3,
-        "y": 19
+        "x": 0,
+        "y": 23
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -1135,191 +1138,22 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "probe_success{job=\"icmp\",instance=\"8.8.8.8\"}",
+          "expr": "probe_success{job=\"tcp\",instance=~\"$tcp_target\"}",
           "legendFormat": "",
           "instant": false,
           "range": true,
           "refId": "A"
         }
-      ]
+      ],
+      "repeat": "tcp_target",
+      "repeatDirection": "h",
+      "maxPerRow": 8
     },
     {
       "id": 16,
-      "type": "stat",
-      "title": "VPS",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 6,
-        "y": 19
-      },
-      "maxDataPoints": 100,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
-          "decimals": 0,
-          "mappings": [
-            {
-              "options": {
-                "0": {
-                  "color": "red",
-                  "index": 1,
-                  "text": "СБОЙ"
-                },
-                "1": {
-                  "color": "green",
-                  "index": 0,
-                  "text": "OK"
-                }
-              },
-              "type": "value"
-            }
-          ],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "textMode": "value",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "probe_success{job=\"icmp\",instance=\"77.246.100.146\"}",
-          "legendFormat": "",
-          "instant": false,
-          "range": true,
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "id": 17,
-      "type": "stat",
-      "title": "TCP :9003",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 9,
-        "y": 19
-      },
-      "maxDataPoints": 100,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
-          "decimals": 0,
-          "mappings": [
-            {
-              "options": {
-                "0": {
-                  "color": "red",
-                  "index": 1,
-                  "text": "СБОЙ"
-                },
-                "1": {
-                  "color": "green",
-                  "index": 0,
-                  "text": "OK"
-                }
-              },
-              "type": "value"
-            }
-          ],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "textMode": "value",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "probe_success{job=\"tcp\",instance=\"77.246.100.146:9003\"}",
-          "legendFormat": "",
-          "instant": false,
-          "range": true,
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "id": 18,
       "type": "timeseries",
       "title": "RTT, мс",
-      "description": "",
+      "description": "Все ICMP-цели из конфига. Имя узла — в подсказке при наведении.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1327,8 +1161,8 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 12,
-        "y": 19
+        "x": 0,
+        "y": 27
       },
       "fieldConfig": {
         "defaults": {
@@ -1368,6 +1202,7 @@
             }
           },
           "unit": "ms",
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1377,7 +1212,6 @@
               }
             ]
           },
-          "min": 0,
           "decimals": 1
         },
         "overrides": []
@@ -1401,106 +1235,8 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "probe_duration_seconds{job=\"icmp\",instance=\"1.1.1.1\"} * 1000",
-          "legendFormat": "1.1.1.1",
-          "instant": false,
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "probe_duration_seconds{job=\"icmp\",instance=\"8.8.8.8\"} * 1000",
-          "legendFormat": "8.8.8.8",
-          "instant": false,
-          "range": true,
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "probe_duration_seconds{job=\"icmp\",instance=\"77.246.100.146\"} * 1000",
-          "legendFormat": "VPS",
-          "instant": false,
-          "range": true,
-          "refId": "C"
-        }
-      ]
-    },
-    {
-      "id": 19,
-      "type": "stat",
-      "title": "Потери 1.1.1.1",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 0,
-        "y": 23
-      },
-      "maxDataPoints": 100,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "decimals": 2,
-          "mappings": [],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1
-              },
-              {
-                "color": "red",
-                "value": 5
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "textMode": "auto",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "(1 - avg_over_time(probe_success{job=\"icmp\",instance=\"1.1.1.1\"}[1h])) * 100",
-          "legendFormat": "",
+          "expr": "probe_duration_seconds{job=\"icmp\"} * 1000",
+          "legendFormat": "{{instance}}",
           "instant": false,
           "range": true,
           "refId": "A"
@@ -1508,229 +1244,7 @@
       ]
     },
     {
-      "id": 20,
-      "type": "stat",
-      "title": "Потери 8.8.8.8",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 3,
-        "y": 23
-      },
-      "maxDataPoints": 100,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "decimals": 2,
-          "mappings": [],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1
-              },
-              {
-                "color": "red",
-                "value": 5
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "textMode": "auto",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "(1 - avg_over_time(probe_success{job=\"icmp\",instance=\"8.8.8.8\"}[1h])) * 100",
-          "legendFormat": "",
-          "instant": false,
-          "range": true,
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "id": 21,
-      "type": "stat",
-      "title": "Потери VPS",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 6,
-        "y": 23
-      },
-      "maxDataPoints": 100,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "decimals": 2,
-          "mappings": [],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1
-              },
-              {
-                "color": "red",
-                "value": 5
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "textMode": "auto",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "(1 - avg_over_time(probe_success{job=\"icmp\",instance=\"77.246.100.146\"}[1h])) * 100",
-          "legendFormat": "",
-          "instant": false,
-          "range": true,
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "id": 22,
-      "type": "stat",
-      "title": "Подключение TCP",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 9,
-        "y": 23
-      },
-      "maxDataPoints": 100,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "decimals": 1,
-          "mappings": [],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 200
-              },
-              {
-                "color": "red",
-                "value": 1000
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "textMode": "auto",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "probe_duration_seconds{job=\"tcp\",instance=\"77.246.100.146:9003\"} * 1000",
-          "legendFormat": "",
-          "instant": false,
-          "range": true,
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "id": 23,
+      "id": 17,
       "type": "timeseries",
       "title": "Потери пакетов, %",
       "description": "Доля неудачных проб за 5 минут. В норме — ноль.",
@@ -1741,7 +1255,7 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 0,
+        "x": 12,
         "y": 27
       },
       "fieldConfig": {
@@ -1782,6 +1296,7 @@
             }
           },
           "unit": "percent",
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1791,9 +1306,8 @@
               }
             ]
           },
-          "min": 0,
-          "max": 100,
-          "decimals": 2
+          "decimals": 2,
+          "max": 100
         },
         "overrides": []
       },
@@ -1816,43 +1330,19 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "(1 - avg_over_time(probe_success{job=\"icmp\",instance=\"1.1.1.1\"}[5m])) * 100",
-          "legendFormat": "1.1.1.1",
+          "expr": "(1 - avg_over_time(probe_success{job=\"icmp\"}[5m])) * 100",
+          "legendFormat": "{{instance}}",
           "instant": false,
           "range": true,
           "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "(1 - avg_over_time(probe_success{job=\"icmp\",instance=\"8.8.8.8\"}[5m])) * 100",
-          "legendFormat": "8.8.8.8",
-          "instant": false,
-          "range": true,
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "(1 - avg_over_time(probe_success{job=\"icmp\",instance=\"77.246.100.146\"}[5m])) * 100",
-          "legendFormat": "VPS",
-          "instant": false,
-          "range": true,
-          "refId": "C"
         }
       ]
     },
     {
-      "id": 24,
+      "id": 18,
       "type": "timeseries",
-      "title": "TCP-проба 77.246.100.146:9003",
-      "description": "Время установки TCP-соединения. Разрыв линии — порт недоступен.",
+      "title": "TCP: время подключения, мс",
+      "description": "Разрыв линии — порт недоступен.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1860,8 +1350,8 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 12,
-        "y": 27
+        "x": 0,
+        "y": 35
       },
       "fieldConfig": {
         "defaults": {
@@ -1901,6 +1391,7 @@
             }
           },
           "unit": "ms",
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1910,7 +1401,6 @@
               }
             ]
           },
-          "min": 0,
           "decimals": 1
         },
         "overrides": []
@@ -1934,11 +1424,219 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "probe_duration_seconds{job=\"tcp\",instance=\"77.246.100.146:9003\"} * 1000",
-          "legendFormat": "подключение",
+          "expr": "probe_duration_seconds{job=\"tcp\"} * 1000",
+          "legendFormat": "{{instance}}",
           "instant": false,
           "range": true,
           "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "table",
+      "title": "Узлы",
+      "description": "Строится по целям job=icmp автоматически.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 35
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": false
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Статус"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "0": {
+                        "color": "red",
+                        "index": 1,
+                        "text": "СБОЙ"
+                      },
+                      "1": {
+                        "color": "green",
+                        "index": 0,
+                        "text": "OK"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RTT"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Потери 1ч"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 5
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Потери 1ч"
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "instance",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true
+            },
+            "renameByName": {
+              "instance": "Узел",
+              "Value #A": "Статус",
+              "Value #B": "RTT",
+              "Value #C": "Потери 1ч"
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by(instance) (probe_success{job=\"icmp\"})",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "format": "table"
         },
         {
           "datasource": {
@@ -1946,31 +1644,144 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "probe_success{job=\"tcp\",instance=\"77.246.100.146:9003\"} * 0",
-          "legendFormat": "сбой",
+          "expr": "sum by(instance) (probe_duration_seconds{job=\"icmp\"}) * 1000",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "refId": "B",
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by(instance) ((1 - avg_over_time(probe_success{job=\"icmp\"}[1h])) * 100)",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "refId": "C",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "state-timeline",
+      "title": "История проб ICMP",
+      "description": "Полоса на каждую цель: зелёная — проба прошла, красная — нет. Разрыв означает, что цель в это время не опрашивалась.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "spanNulls": false,
+            "insertNulls": false,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "index": 1,
+                  "text": "СБОЙ"
+                },
+                "1": {
+                  "color": "green",
+                  "index": 0,
+                  "text": "OK"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "alignValue": "center",
+        "rowHeight": 0.85,
+        "mergeValues": true,
+        "perPage": 20,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "probe_success{job=\"icmp\"}",
+          "legendFormat": "{{instance}}",
           "instant": false,
           "range": true,
-          "refId": "B"
+          "refId": "A"
         }
       ]
     },
     {
       "id": 25,
       "type": "row",
-      "title": "VPS",
+      "title": "Сервер — $host",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 50
       },
       "panels": []
     },
     {
       "id": 26,
       "type": "stat",
-      "title": "VPS",
+      "title": "Сервер доступен",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -1980,7 +1791,7 @@
         "h": 4,
         "w": 3,
         "x": 0,
-        "y": 36
+        "y": 51
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -2045,7 +1856,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "up{job=\"vps-node\"}",
+          "expr": "up{job=\"node\",host=\"$host\"}",
           "legendFormat": "",
           "instant": false,
           "range": true,
@@ -2066,7 +1877,7 @@
         "h": 4,
         "w": 3,
         "x": 3,
-        "y": 36
+        "y": 51
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -2111,7 +1922,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "node_time_seconds{job=\"vps-node\"} - node_boot_time_seconds{job=\"vps-node\"}",
+          "expr": "node_time_seconds{host=\"$host\"} - node_boot_time_seconds{host=\"$host\"}",
           "legendFormat": "",
           "instant": false,
           "range": true,
@@ -2131,7 +1942,7 @@
         "h": 4,
         "w": 8,
         "x": 6,
-        "y": 36
+        "y": 51
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -2189,7 +2000,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "100 - (avg(rate(node_cpu_seconds_total{job=\"vps-node\",mode=\"idle\"}[5m])) * 100)",
+          "expr": "100 - (avg(rate(node_cpu_seconds_total{host=\"$host\",mode=\"idle\"}[5m])) * 100)",
           "legendFormat": "CPU",
           "instant": false,
           "range": true,
@@ -2201,7 +2012,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "(1 - node_memory_MemAvailable_bytes{job=\"vps-node\"} / node_memory_MemTotal_bytes{job=\"vps-node\"}) * 100",
+          "expr": "(1 - node_memory_MemAvailable_bytes{host=\"$host\"} / node_memory_MemTotal_bytes{host=\"$host\"}) * 100",
           "legendFormat": "RAM",
           "instant": false,
           "range": true,
@@ -2213,7 +2024,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "(1 - node_filesystem_avail_bytes{job=\"vps-node\",mountpoint=\"/\"} / node_filesystem_size_bytes{job=\"vps-node\",mountpoint=\"/\"}) * 100",
+          "expr": "(1 - node_filesystem_avail_bytes{host=\"$host\",mountpoint=\"/\"} / node_filesystem_size_bytes{host=\"$host\",mountpoint=\"/\"}) * 100",
           "legendFormat": "Диск /",
           "instant": false,
           "range": true,
@@ -2234,7 +2045,7 @@
         "h": 4,
         "w": 4,
         "x": 14,
-        "y": 36
+        "y": 51
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -2279,7 +2090,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "node_load1{job=\"vps-node\"}",
+          "expr": "node_load1{host=\"$host\"}",
           "legendFormat": "",
           "instant": false,
           "range": true,
@@ -2300,7 +2111,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 36
+        "y": 51
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -2345,7 +2156,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "node_filesystem_avail_bytes{job=\"vps-node\",mountpoint=\"/\"}",
+          "expr": "node_filesystem_avail_bytes{host=\"$host\",mountpoint=\"/\"}",
           "legendFormat": "",
           "instant": false,
           "range": true,
@@ -2366,7 +2177,7 @@
         "h": 7,
         "w": 6,
         "x": 0,
-        "y": 40
+        "y": 55
       },
       "fieldConfig": {
         "defaults": {
@@ -2440,7 +2251,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "100 - (avg(rate(node_cpu_seconds_total{job=\"vps-node\",mode=\"idle\"}[5m])) * 100)",
+          "expr": "100 - (avg(rate(node_cpu_seconds_total{host=\"$host\",mode=\"idle\"}[5m])) * 100)",
           "legendFormat": "CPU",
           "instant": false,
           "range": true,
@@ -2461,7 +2272,7 @@
         "h": 7,
         "w": 6,
         "x": 6,
-        "y": 40
+        "y": 55
       },
       "fieldConfig": {
         "defaults": {
@@ -2535,7 +2346,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "(1 - node_memory_MemAvailable_bytes{job=\"vps-node\"} / node_memory_MemTotal_bytes{job=\"vps-node\"}) * 100",
+          "expr": "(1 - node_memory_MemAvailable_bytes{host=\"$host\"} / node_memory_MemTotal_bytes{host=\"$host\"}) * 100",
           "legendFormat": "используется",
           "instant": false,
           "range": true,
@@ -2556,7 +2367,7 @@
         "h": 7,
         "w": 6,
         "x": 12,
-        "y": 40
+        "y": 55
       },
       "fieldConfig": {
         "defaults": {
@@ -2630,7 +2441,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "(node_memory_SwapTotal_bytes{job=\"vps-node\"} - node_memory_SwapFree_bytes{job=\"vps-node\"}) / (node_memory_SwapTotal_bytes{job=\"vps-node\"} > 0) * 100",
+          "expr": "(node_memory_SwapTotal_bytes{host=\"$host\"} - node_memory_SwapFree_bytes{host=\"$host\"}) / (node_memory_SwapTotal_bytes{host=\"$host\"} > 0) * 100",
           "legendFormat": "используется",
           "instant": false,
           "range": true,
@@ -2641,7 +2452,7 @@
     {
       "id": 34,
       "type": "timeseries",
-      "title": "Сеть VPS",
+      "title": "Сеть",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -2651,7 +2462,7 @@
         "h": 7,
         "w": 6,
         "x": 18,
-        "y": 40
+        "y": 55
       },
       "fieldConfig": {
         "defaults": {
@@ -2723,7 +2534,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(node_network_receive_bytes_total{job=\"vps-node\",device!~\"lo|veth.*|docker.*|br-.*\"}[5m]) * 8",
+          "expr": "rate(node_network_receive_bytes_total{host=\"$host\",device!~\"lo|veth.*|docker.*|br-.*\"}[5m]) * 8",
           "legendFormat": "rx {{device}}",
           "instant": false,
           "range": true,
@@ -2735,7 +2546,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(node_network_transmit_bytes_total{job=\"vps-node\",device!~\"lo|veth.*|docker.*|br-.*\"}[5m]) * 8",
+          "expr": "rate(node_network_transmit_bytes_total{host=\"$host\",device!~\"lo|veth.*|docker.*|br-.*\"}[5m]) * 8",
           "legendFormat": "tx {{device}}",
           "instant": false,
           "range": true,
@@ -2752,7 +2563,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 62
       },
       "panels": []
     },
@@ -2769,7 +2580,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 48
+        "y": 63
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -2835,7 +2646,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 48
+        "y": 63
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -2909,7 +2720,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 48
+        "y": 63
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -2975,7 +2786,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 48
+        "y": 63
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -3041,7 +2852,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 52
+        "y": 67
       },
       "fieldConfig": {
         "defaults": {
@@ -3135,7 +2946,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 52
+        "y": 67
       },
       "fieldConfig": {
         "defaults": {
@@ -3228,7 +3039,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 52
+        "y": 67
       },
       "fieldConfig": {
         "defaults": {
@@ -3333,7 +3144,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 60
+        "y": 75
       },
       "fieldConfig": {
         "defaults": {
@@ -3570,7 +3381,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 69
+        "y": 84
       },
       "panels": []
     },
@@ -3587,7 +3398,7 @@
         "h": 4,
         "w": 3,
         "x": 0,
-        "y": 70
+        "y": 85
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -3673,7 +3484,7 @@
         "h": 4,
         "w": 3,
         "x": 3,
-        "y": 70
+        "y": 85
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -3738,7 +3549,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 70
+        "y": 85
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -3840,7 +3651,7 @@
         "h": 4,
         "w": 3,
         "x": 12,
-        "y": 70
+        "y": 85
       },
       "fieldConfig": {
         "defaults": {
@@ -3910,7 +3721,7 @@
         "h": 4,
         "w": 3,
         "x": 15,
-        "y": 70
+        "y": 85
       },
       "fieldConfig": {
         "defaults": {
@@ -3981,7 +3792,7 @@
         "h": 4,
         "w": 3,
         "x": 18,
-        "y": 70
+        "y": 85
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -4047,7 +3858,7 @@
         "h": 4,
         "w": 3,
         "x": 21,
-        "y": 70
+        "y": 85
       },
       "maxDataPoints": 100,
       "fieldConfig": {
@@ -4113,7 +3924,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 74
+        "y": 89
       },
       "fieldConfig": {
         "defaults": {
@@ -4218,7 +4029,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 74
+        "y": 89
       },
       "fieldConfig": {
         "defaults": {
@@ -4321,14 +4132,14 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 81
+        "y": 96
       },
       "panels": []
     },
     {
       "id": 55,
       "type": "timeseries",
-      "title": "ISP",
+      "title": "WAN ISP",
       "description": "Приём вверх, передача вниз.",
       "datasource": {
         "type": "prometheus",
@@ -4338,7 +4149,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 82
+        "y": 97
       },
       "fieldConfig": {
         "defaults": {
@@ -4444,7 +4255,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(mktxp_interface_rx_byte_total{name=\"ISP\"}[5m]) * 8",
+          "expr": "rate(mktxp_interface_rx_byte_total{name=\"WAN ISP\"}[5m]) * 8",
           "legendFormat": "приём",
           "instant": false,
           "range": true,
@@ -4456,7 +4267,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(mktxp_interface_tx_byte_total{name=\"ISP\"}[5m]) * 8",
+          "expr": "rate(mktxp_interface_tx_byte_total{name=\"WAN ISP\"}[5m]) * 8",
           "legendFormat": "передача",
           "instant": false,
           "range": true,
@@ -4477,7 +4288,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 82
+        "y": 97
       },
       "fieldConfig": {
         "defaults": {
@@ -4616,7 +4427,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 82
+        "y": 97
       },
       "fieldConfig": {
         "defaults": {
@@ -4755,7 +4566,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 90
+        "y": 105
       },
       "fieldConfig": {
         "defaults": {
@@ -4884,7 +4695,7 @@
     {
       "id": 59,
       "type": "timeseries",
-      "title": "Aruba New",
+      "title": "AP trunk",
       "description": "Приём вверх, передача вниз.",
       "datasource": {
         "type": "prometheus",
@@ -4894,7 +4705,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 90
+        "y": 105
       },
       "fieldConfig": {
         "defaults": {
@@ -5000,7 +4811,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(mktxp_interface_rx_byte_total{name=\"Aruba New\"}[5m]) * 8",
+          "expr": "rate(mktxp_interface_rx_byte_total{name=\"AP trunk\"}[5m]) * 8",
           "legendFormat": "приём",
           "instant": false,
           "range": true,
@@ -5012,7 +4823,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(mktxp_interface_tx_byte_total{name=\"Aruba New\"}[5m]) * 8",
+          "expr": "rate(mktxp_interface_tx_byte_total{name=\"AP trunk\"}[5m]) * 8",
           "legendFormat": "передача",
           "instant": false,
           "range": true,
@@ -5023,7 +4834,7 @@
     {
       "id": 60,
       "type": "timeseries",
-      "title": "wireguard",
+      "title": "Tunnel to VPS",
       "description": "Приём вверх, передача вниз.",
       "datasource": {
         "type": "prometheus",
@@ -5033,7 +4844,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 90
+        "y": 105
       },
       "fieldConfig": {
         "defaults": {
@@ -5139,7 +4950,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(mktxp_interface_rx_byte_total{name=\"wireguard\"}[5m]) * 8",
+          "expr": "rate(mktxp_interface_rx_byte_total{name=\"Tunnel to VPS\"}[5m]) * 8",
           "legendFormat": "приём",
           "instant": false,
           "range": true,
@@ -5151,7 +4962,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(mktxp_interface_tx_byte_total{name=\"wireguard\"}[5m]) * 8",
+          "expr": "rate(mktxp_interface_tx_byte_total{name=\"Tunnel to VPS\"}[5m]) * 8",
           "legendFormat": "передача",
           "instant": false,
           "range": true,
@@ -5172,7 +4983,7 @@
         "h": 6,
         "w": 24,
         "x": 0,
-        "y": 98
+        "y": 113
       },
       "fieldConfig": {
         "defaults": {
@@ -5244,7 +5055,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(mktxp_interface_rx_error_total{name=~\"ISP|NAS|WS|VMWare|Aruba New|wireguard\"}[5m])",
+          "expr": "rate(mktxp_interface_rx_error_total{name=~\"WAN ISP|NAS|WS|VMWare|AP trunk|Tunnel to VPS\"}[5m])",
           "legendFormat": "rx err {{name}}",
           "instant": false,
           "range": true,
@@ -5256,7 +5067,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(mktxp_interface_tx_error_total{name=~\"ISP|NAS|WS|VMWare|Aruba New|wireguard\"}[5m])",
+          "expr": "rate(mktxp_interface_tx_error_total{name=~\"WAN ISP|NAS|WS|VMWare|AP trunk|Tunnel to VPS\"}[5m])",
           "legendFormat": "tx err {{name}}",
           "instant": false,
           "range": true,
@@ -5268,7 +5079,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(mktxp_interface_rx_drop_total{name=~\"ISP|NAS|WS|VMWare|Aruba New|wireguard\"}[5m])",
+          "expr": "rate(mktxp_interface_rx_drop_total{name=~\"WAN ISP|NAS|WS|VMWare|AP trunk|Tunnel to VPS\"}[5m])",
           "legendFormat": "rx drop {{name}}",
           "instant": false,
           "range": true,
@@ -5280,7 +5091,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(mktxp_interface_tx_drop_total{name=~\"ISP|NAS|WS|VMWare|Aruba New|wireguard\"}[5m])",
+          "expr": "rate(mktxp_interface_tx_drop_total{name=~\"WAN ISP|NAS|WS|VMWare|AP trunk|Tunnel to VPS\"}[5m])",
           "legendFormat": "tx drop {{name}}",
           "instant": false,
           "range": true,
@@ -5307,10 +5118,10 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(container_last_seen, host)",
+        "definition": "label_values(up, host)",
         "query": {
           "qryType": 1,
-          "query": "label_values(container_last_seen, host)",
+          "query": "label_values(up, host)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 1,
@@ -5320,6 +5131,70 @@
         "current": {},
         "options": [],
         "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "name": "icmp_target",
+        "label": "ICMP",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values(probe_success{job=\"icmp\"}, instance)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(probe_success{job=\"icmp\"}, instance)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "includeAll": true,
+        "allValue": null,
+        "multi": true,
+        "sort": 1,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": false
+      },
+      {
+        "name": "tcp_target",
+        "label": "TCP",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values(probe_success{job=\"tcp\"}, instance)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(probe_success{job=\"tcp\"}, instance)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "includeAll": true,
+        "allValue": null,
+        "multi": true,
+        "sort": 1,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
         "skipUrlSync": false
       }
     ]
@@ -5332,6 +5207,6 @@
   "timezone": "browser",
   "title": "Домашний мониторинг",
   "uid": "home-monitoring",
-  "version": 10,
+  "version": 14,
   "weekStart": ""
 }
