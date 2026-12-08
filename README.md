@@ -44,7 +44,38 @@ chown -R 65534:65534 pushgateway/data
 docker compose up -d --build
 ```
 
----
+## Скриншоты
+
+### Интернет-канал
+
+Скорость по замерам iperf3, средние за час, ретрансмиты TCP.
+
+![Интернет-канал](docs/screenshots/internet.png)
+
+### Доступность внешних узлов
+
+Статусы ICMP- и TCP-проб, RTT, потери, таблица узлов и таймлайн проб.
+Панели строятся по целям из конфига автоматически.
+
+![Доступность внешних узлов](docs/screenshots/availability.png)
+
+### Сервер
+
+CPU, память, swap, сеть и диск. Переключается селектором **Хост**.
+
+![Сервер](docs/screenshots/server.png)
+
+### Docker-контейнеры
+
+Потребление по контейнерам, перезапуски, сводная таблица.
+
+![Docker](docs/screenshots/docker.png)
+
+### Mikrotik
+
+Загрузка, температуры, DHCP, соединения и трафик по интерфейсам.
+
+![Mikrotik](docs/screenshots/mikrotik.png)
 
 ## 1. Архитектура
 
@@ -111,6 +142,8 @@ mymonitoring/
 │   └── mktxp.conf.example
 ├── pushgateway/
 │   └── data/                # не в git
+├── docs/
+│   └── screenshots/
 └── grafana/
     ├── dashboards/
     │   └── home-monitoring.json
