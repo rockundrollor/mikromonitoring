@@ -1241,7 +1241,8 @@
           "range": true,
           "refId": "A"
         }
-      ]
+      ],
+      "interval": "15s"
     },
     {
       "id": 17,
@@ -1670,7 +1671,7 @@
       "id": 20,
       "type": "state-timeline",
       "title": "История проб ICMP",
-      "description": "Полоса на каждую цель: зелёная — проба прошла, красная — нет. Разрыв означает, что цель в это время не опрашивалась.",
+      "description": "Полоса на каждую цель: зелёная — все пробы в интервале прошли, красная — хотя бы одна не прошла. min_over_time по шагу графика, иначе одиночные сбои теряются между точками.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1757,13 +1758,14 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "probe_success{job=\"icmp\"}",
+          "expr": "min_over_time(probe_success{job=\"icmp\"}[$__interval])",
           "legendFormat": "{{instance}}",
           "instant": false,
           "range": true,
           "refId": "A"
         }
-      ]
+      ],
+      "interval": "15s"
     },
     {
       "id": 25,
